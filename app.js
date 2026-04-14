@@ -7,9 +7,60 @@ const TAG_COLORS = ['#c9a84c','#5b9bd5','#6bc96b','#c94c4c','#9b7bd4','#d4975b',
 function loadDocs(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||[]}catch{return[]}}
 function saveDocs(){localStorage.setItem(STORE_KEY,JSON.stringify(docs))}
 let docs=loadDocs(),currentDoc=null,currentView='all',currentFolder=null,listMode='card';
-if(!docs.length){const n=Date.now();docs=[{id:genId(),icon:'🎨',title:'场景概念原画参考',content:'<h2>暮光城堡</h2><p>参考了 <a href="https://www.artstation.com" target="_blank">ArtStation</a> 上的几位艺术家。</p><blockquote>核心风格：哥特式 + 自然光影融合，暖色调黄昏氛围。</blockquote><h2>雾之森林</h2><p>以宫崎骏《幽灵公主》中的森林为基础。</p><h3>色彩参考</h3><ul><li>主色调：深翠绿 #1a4a2e</li><li>辅助色：薄雾蓝 #8ab4c9</li><li>点缀色：金色光斑 #d4a84c</li></ul>',tags:['原画','参考'],folder:'design',starred:true,created:n-432e6,updated:n-36e5},{id:genId(),icon:'📋',title:'项目进度跟踪',content:'<h2>第一阶段：概念设计</h2><p>已完成 8/10 场景。</p><ul><li>最终 Boss 战场景</li><li>片尾过场动画背景</li></ul><h2>第二阶段：3D 建模</h2><p>计划下周启动。</p>',tags:['项目','进度'],folder:'work',starred:false,created:n-864e6,updated:n-172800000},{id:genId(),icon:'📝',title:'Ghost of Yōtei 美术分析',content:'<h2>画面风格</h2><p>延续了 <a href="https://en.wikipedia.org/wiki/Ghost_of_Tsushima" target="_blank">Ghost of Tsushima</a> 的和风美学。</p><h3>关键特征</h3><ul><li>大量使用体积雾和粒子效果</li><li>色彩饱和度适中，偏冷色调</li><li>光影运用极为精细</li></ul><div class="callout"><span class="callout-icon">💡</span><div class="callout-content">特别注意雪地反射光和角色阴影的处理方式。</div></div>',tags:['游戏','美术分析'],folder:'research',starred:true,created:n-604800000,updated:n-86400000},{id:genId(),icon:'🎯',title:'配色理论笔记',content:'<h2>基础色彩理论</h2><p>色相环、互补色、类似色。</p><h3>实用工具</h3><ul><li><a href="https://coolors.co" target="_blank">Coolors</a> — 快速配色生成器</li><li><a href="https://color.adobe.com" target="_blank">Adobe Color</a></li></ul><h2>游戏场景配色原则</h2><p>主色调决定氛围，辅助色引导视线，点缀色标记互动元素。</p>',tags:['笔记','设计'],folder:'research',starred:false,created:n-1209600000,updated:n-259200000},{id:genId(),icon:'🔧',title:'常用工具和资源',content:'<h2>设计工具</h2><ul><li><a href="https://www.figma.com" target="_blank">Figma</a></li><li><a href="https://procreate.com" target="_blank">Procreate</a></li></ul><h2>素材库</h2><ul><li><a href="https://unsplash.com" target="_blank">Unsplash</a></li><li><a href="https://www.textures.com" target="_blank">Textures.com</a></li></ul><h2>学习资源</h2><ul><li><a href="https://www.youtube.com/@FZDSCHOOL" target="_blank">FZD School</a></li></ul>',tags:['工具','资源'],folder:'research',starred:true,created:n-1728000000,updated:n-345600000},{id:genId(),icon:'💡',title:'灵感碎片',content:'<p>随手记录的灵感和想法。</p><ul><li>水下废墟城市 — 光线透过水面折射</li><li>沙漠中的巨型机械残骸</li><li>云端浮空岛 — 瀑布从边缘落下</li><li>被藤蔓吞噬的现代城市</li></ul><hr><p><em>"好的设计是解决问题，好的艺术是提出问题。"</em></p>',tags:['灵感'],folder:null,starred:false,created:n-86400000,updated:n-7200000}];saveDocs()}
-const FOLDERS=[{id:'design',name:'设计素材',icon:'🎨'},{id:'work',name:'项目文档',icon:'📋'},{id:'research',name:'研究笔记',icon:'📚'}];
+if(!docs.length){const n=Date.now();docs=[{id:genId(),icon:'🎨',title:'场景概念原画参考',content:'<h2>暮光城堡</h2><p>参考了 <a href="https://www.artstation.com" target="_blank">ArtStation</a> 上的几位艺术家。</p><blockquote>核心风格：哥特式 + 自然光影融合，暖色调黄昏氛围。</blockquote><h2>雾之森林</h2><p>以宫崎骏《幽灵公主》中的森林为基础。</p><h3>色彩参考</h3><ul><li>主色调：深翠绿 #1a4a2e</li><li>辅助色：薄雾蓝 #8ab4c9</li><li>点缀色：金色光斑 #d4a84c</li></ul>',tags:['原画','参考'],folder:'design',starred:true,created:n-432e6,updated:n-36e5},{id:genId(),icon:'📋',title:'项目进度跟踪',content:'<h2>第一阶段：概念设计</h2><p>已完成 8/10 场景。</p><ul><li>最终 Boss 战场景</li><li>片尾过场动画背景</li></ul><h2>第二阶段：3D 建模</h2><p>计划下周启动。</p>',tags:['项目','进度'],folder:'work',starred:false,created:n-864e6,updated:n-172800000},{id:genId(),icon:'📝',title:'Ghost of Yōtei 美术分析',content:'<h2>画面风格</h2><p>延续了 <a href="https://en.wikipedia.org/wiki/Ghost_of_Tsushima" target="_blank">Ghost of Tsushima</a> 的和风美学。</p><h3>关键特征</h3><ul><li>大量使用体积雾和粒子效果</li><li>色彩饱和度适中，偏冷色调</li><li>光影运用极为精细</li></ul><div class="callout"><span class="callout-icon">💡</span><div class="callout-content">特别注意雪地反射光和角色阴影的处理方式。</div></div>',tags:['游戏','美术分析'],folder:'research',starred:true,created:n-604800000,updated:n-86400000},{id:genId(),icon:'🎯',title:'配色理论笔记',content:'<h2>基础色彩理论</h2><p>色相环、互补色、类似色。</p><h3>实用工具</h3><ul><li><a href="https://coolors.co" target="_blank">Coolors</a> — 快速配色生成器</li><li><a href="https://color.adobe.com" target="_blank">Adobe Color</a></li></ul><h2>游戏场景配色原则</h2><p>主色调决定氛围，辅助色引导视线，点缀色标记互动元素。</p>',tags:['笔记','设计'],folder:'research',starred:false,created:n-1209600000,updated:n-259200000},{id:genId(),icon:'🔧',title:'常用工具和资源',content:'<h2>设计工具</h2><ul><li><a href="https://www.figma.com" target="_blank">Figma</a></li><li><a href="https://procreate.com" target="_blank">Procreate</a></li></ul><h2>素材库</h2><ul><li><a href="https://unsplash.com" target="_blank">Unsplash</a></li><li><a href="https://www.textures.com" target="_blank">Textures.com</a></li></ul><h2>学习资源</h2><ul><li><a href="https://www.youtube.com/@FZDSCHOOL" target="_blank">FZD School</a></li></ul>',tags:['工具','资源'],folder:'research',starred:true,created:n-1728000000,updated:n-345600000},{id:genId(),icon:'💡',title:'灵感碎片',content:'<p>随手记录的灵感和想法。</p><ul><li>水下废墟城市 — 光线透过水面折射</li><li>沙漠中的巨型机械残骸</li><li>云端浮空岛 — 瀑布从边缘落下</li><li>被藤蔓吞噬的现代城市</li></ul><hr><p><em>"好的设计是解决问题，好的艺术是提出问题。"</em></p>',tags:['灵感'],folder:null,starred:false,created:n-86400000,updated:n-7200000},...generateDmbjDocs()];saveDocs()}
+const FOLDERS=[{id:'design',name:'设计素材',icon:'🎨'},{id:'work',name:'项目文档',icon:'📋'},{id:'research',name:'研究笔记',icon:'📚'},{id:'dmbj',name:'盗墓笔记·场景参考',icon:'⚱️'}];
 const DOC_ICONS=['📄','📝','📋','📕','📗','📘','📙','📓','📒','🗒️','💡','🎯','🔧','🎨','🎬','🎵','💻','🌐','⭐','❤️','🔥','✨','🎉','🚀','💎','🌸','🍃','🌙'];
+
+// Generate DMBJ docs from dmbj-data.js if available
+function generateDmbjDocs(){
+  if(typeof DMBJ_SCENES==='undefined'||typeof DMBJ_CATEGORIES==='undefined')return[];
+  const catDocs={};
+  DMBJ_CATEGORIES.forEach(c=>{catDocs[c.id]={cat:c,items:[]}});
+  DMBJ_SCENES.forEach(s=>{if(catDocs[s.cat])catDocs[s.cat].items.push(s)});
+  const result=[];
+  const now=Date.now();
+  Object.values(catDocs).forEach((group,gi)=>{
+    const cat=group.cat;
+    const items=group.items;
+    if(!items.length)return;
+    // Build rich HTML content with image gallery
+    let html=`<h2>${cat.icon} ${cat.name}</h2><p>${cat.desc}</p><p>共 ${items.length} 张参考图</p><hr>`;
+    items.forEach((item,i)=>{
+      html+=`<h3>${item.title}</h3>`;
+      html+=`<p>${item.desc}</p>`;
+      html+=`<p><img src="${item.img}" alt="${item.title}" style="width:100%;max-width:680px;border-radius:8px;margin:8px 0" loading="lazy"></p>`;
+      html+=`<p style="font-size:12px;color:#6b6a6a">标签：${item.tags.join(' · ')}</p>`;
+      if(i<items.length-1)html+=`<hr>`;
+    });
+    result.push({
+      id:'dmbj_'+cat.id,icon:cat.icon,title:'盗墓笔记·'+cat.name,
+      content:html,tags:['盗墓笔记',cat.name],folder:'dmbj',starred:false,
+      created:now-86400000*(8-gi),updated:now-3600000*(gi+1)
+    });
+  });
+  // Also create a master index doc
+  let indexHtml='<h2>盗墓笔记 — 场景概念参考合集</h2>';
+  indexHtml+='<p>共收录 <strong>'+DMBJ_SCENES.length+'</strong> 张场景概念参考图，按 <strong>'+DMBJ_CATEGORIES.length+'</strong> 个场景类型分类整理。</p>';
+  indexHtml+='<blockquote>基于南派三叔《盗墓笔记》系列小说中的经典场景，搜集整理适合游戏/影视场景概念设计的参考素材。</blockquote>';
+  indexHtml+='<h3>分类目录</h3><ul>';
+  DMBJ_CATEGORIES.forEach(c=>{
+    const count=DMBJ_SCENES.filter(s=>s.cat===c.id).length;
+    indexHtml+=`<li><strong>${c.icon} ${c.name}</strong> — ${count} 张 — ${c.desc}</li>`;
+  });
+  indexHtml+='</ul>';
+  indexHtml+='<h3>预览</h3>';
+  // Show one image per category
+  DMBJ_CATEGORIES.forEach(c=>{
+    const first=DMBJ_SCENES.find(s=>s.cat===c.id);
+    if(first)indexHtml+=`<p><strong>${c.icon} ${c.name}</strong></p><p><img src="${first.img}" alt="${first.title}" style="width:100%;max-width:680px;border-radius:8px;margin:4px 0" loading="lazy"></p>`;
+  });
+  result.unshift({
+    id:'dmbj_index',icon:'⚱️',title:'盗墓笔记·场景参考总览',
+    content:indexHtml,tags:['盗墓笔记','总览'],folder:'dmbj',starred:true,
+    created:now-86400000*10,updated:now
+  });
+  return result;
+}
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function fmtDate(ts){const d=new Date(ts),now=new Date(),h=(now-d)/36e5;if(h<1)return`${Math.floor(h*60)} 分钟前`;if(h<24)return`${Math.floor(h)} 小时前`;const dd=Math.floor(h/24);if(dd===1)return'昨天';if(dd<7)return`${dd} 天前`;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function excerpt(html,max=80){const t=document.createElement('div');t.innerHTML=html;const s=t.textContent||'';return s.length>max?s.slice(0,max)+'…':s}
