@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault — 知识库</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">V</div>
+      <h1>Vault</h1>
+      <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="收起侧栏">‹</button>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="sidebar-actions">
+      <button class="sidebar-action-btn primary" id="newDocBtn">
+        <span class="icon">+</span> 新建文档
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="sidebar-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="搜索文档…" id="sidebarSearch">
+      <kbd>⌘K</kbd>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="all">
+        <span class="nav-icon">📄</span>
+        <span class="nav-label">全部文档</span>
+        <span class="nav-badge" id="totalCount">0</span>
+      </button>
+      <button class="nav-item" data-view="recent">
+        <span class="nav-icon">🕐</span>
+        <span class="nav-label">最近编辑</span>
+      </button>
+      <button class="nav-item" data-view="starred">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-label">收藏</span>
+      </button>
+      <button class="nav-item" data-view="trash">
+        <span class="nav-icon">🗑️</span>
+        <span class="nav-label">回收站</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Document tree -->
+    <div class="sidebar-section-title">
+      <span>知识库</span>
+      <button class="section-action" id="newFolderBtn" title="新建分组">+</button>
+    </div>
+    <div class="doc-tree" id="docTree"></div>
+
+    <!-- Tags -->
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-title">
+      <span>标签</span>
+    </div>
+    <div class="tag-list" id="tagList"></div>
+
+    <div class="sidebar-footer">
+      <div class="storage-bar"><div class="storage-fill"></div></div>
+      <span class="storage-text">42 篇文档 · 2.1 MB</span>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main" id="mainArea">
+
+    <!-- Document list view -->
+    <div class="doc-list-view" id="docListView">
+      <div class="list-header">
+        <h2 id="listTitle">全部文档</h2>
+        <div class="list-header-actions">
+          <div class="view-toggle">
+            <button class="view-btn active" data-mode="card" title="卡片视图">▦</button>
+            <button class="view-btn" data-mode="list" title="列表视图">☰</button>
+          </div>
+          <select class="sort-select" id="sortSelect">
+            <option value="updated">最近编辑</option>
+            <option value="created">创建时间</option>
+            <option value="title">标题</option>
+          </select>
+        </div>
+      </div>
+      <div class="doc-cards" id="docCards"></div>
+      <div class="doc-rows" id="docRows" style="display:none"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">📝</div>
+        <p>还没有文档</p>
+        <span>点击「新建文档」开始记录</span>
+      </div>
+    </div>
+
+    <!-- Editor view -->
+    <div class="editor-view" id="editorView" style="display:none">
+      <div class="editor-topbar">
+        <button class="editor-back" id="editorBack" title="返回列表">←</button>
+        <div class="editor-breadcrumb" id="editorBreadcrumb"></div>
+        <div class="editor-topbar-actions">
+          <button class="editor-action-btn" id="starBtn" title="收藏">☆</button>
+          <button class="editor-action-btn" id="shareBtn" title="分享">🔗</button>
+          <button class="editor-action-btn" id="moreBtn" title="更多">⋯</button>
+        </div>
+      </div>
+
+      <div class="editor-container">
+        <div class="editor-body" id="editorBody">
+          <!-- Cover -->
+          <div class="editor-cover" id="editorCover" style="display:none">
+            <img id="coverImg" src="" alt="">
+            <button class="cover-change" id="coverChangeBtn">更换封面</button>
+          </div>
+
+          <!-- Title -->
+          <div class="editor-title-area">
+            <div class="editor-icon" id="editorIcon" contenteditable="false" title="点击更换图标">📄</div>
+            <h1 class="editor-title" id="editorTitle" contenteditable="true" spellcheck="false" data-placeholder="无标题"></h1>
+          </div>
+
+          <!-- Meta -->
+          <div class="editor-meta" id="editorMeta">
+            <span class="meta-item">创建于 <time id="metaCreated"></time></span>
+            <span class="meta-sep">·</span>
+            <span class="meta-item">编辑于 <time id="metaUpdated"></time></span>
+            <span class="meta-sep">·</span>
+            <span class="meta-item" id="metaWordCount">0 字</span>
+          </div>
+
+          <!-- Tags -->
+          <div class="editor-tags" id="editorTags">
+            <span class="tag-label">标签</span>
+            <div class="tags-container" id="tagsContainer"></div>
+            <button class="add-tag-btn" id="addTagBtn">+ 标签</button>
+          </div>
+
+          <!-- Content -->
+          <div class="editor-content" id="editorContent" contenteditable="true" spellcheck="false" data-placeholder="开始记录你的想法…&#10;&#10;输入 / 打开命令菜单&#10;支持 Markdown 快捷输入"></div>
+        </div>
+
+        <!-- Outline -->
+        <aside class="editor-outline" id="editorOutline">
+          <div class="outline-title">目录</div>
+          <div class="outline-list" id="outlineList"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══ SLASH COMMAND MENU ═══ -->
+<div class="slash-menu" id="slashMenu">
+  <div class="slash-menu-header">快捷命令</div>
+  <button class="slash-item" data-cmd="h1"><span class="slash-icon">H1</span> 一级标题</button>
+  <button class="slash-item" data-cmd="h2"><span class="slash-icon">H2</span> 二级标题</button>
+  <button class="slash-item" data-cmd="h3"><span class="slash-icon">H3</span> 三级标题</button>
+  <div class="slash-divider"></div>
+  <button class="slash-item" data-cmd="bullet"><span class="slash-icon">•</span> 无序列表</button>
+  <button class="slash-item" data-cmd="ordered"><span class="slash-icon">1.</span> 有序列表</button>
+  <button class="slash-item" data-cmd="todo"><span class="slash-icon">☐</span> 待办事项</button>
+  <div class="slash-divider"></div>
+  <button class="slash-item" data-cmd="quote"><span class="slash-icon">❝</span> 引用</button>
+  <button class="slash-item" data-cmd="code"><span class="slash-icon">&lt;/&gt;</span> 代码块</button>
+  <button class="slash-item" data-cmd="divider"><span class="slash-icon">—</span> 分割线</button>
+  <div class="slash-divider"></div>
+  <button class="slash-item" data-cmd="link"><span class="slash-icon">🔗</span> 插入链接</button>
+  <button class="slash-item" data-cmd="doclink"><span class="slash-icon">📄</span> 关联文档</button>
+  <button class="slash-item" data-cmd="callout"><span class="slash-icon">💡</span> 高亮块</button>
+</div>
+
+<!-- ═══ LINK MODAL ═══ -->
+<div class="modal-overlay" id="linkModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>插入链接</h2>
+      <button class="modal-close" onclick="closeLinkModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>链接文本</label>
+        <input type="text" id="linkText" placeholder="显示文本">
+      </div>
+      <div class="form-field">
+        <label>链接地址</label>
+        <input type="text" id="linkUrl" placeholder="https:// 或搜索文档">
+      </div>
+      <div class="link-suggestions" id="linkSuggestions"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeLinkModal()">取消</button>
+      <button class="btn-confirm" onclick="insertLink()">插入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAG INPUT MODAL ═══ -->
+<div class="modal-overlay" id="tagModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>添加标签</h2>
+      <button class="modal-close" onclick="closeTagModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="tagInput" placeholder="输入标签名，回车确认" class="tag-input-field">
+      <div class="existing-tags" id="existingTags"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ICON PICKER ═══ -->
+<div class="icon-picker" id="iconPicker">
+  <div class="icon-grid" id="iconGrid"></div>
+</div>
+
+<!-- ═══ CONTEXT MENU ═══ -->
+<div class="context-menu" id="contextMenu">
+  <button class="ctx-item" data-action="open"><span class="ctx-icon">📂</span> 打开</button>
+  <button class="ctx-item" data-action="star"><span class="ctx-icon">⭐</span> 收藏</button>
+  <button class="ctx-item" data-action="duplicate"><span class="ctx-icon">📋</span> 复制副本</button>
+  <button class="ctx-item" data-action="move"><span class="ctx-icon">📁</span> 移动到…</button>
+  <div class="ctx-divider"></div>
+  <button class="ctx-item" data-action="rename"><span class="ctx-icon">✏️</span> 重命名</button>
+  <button class="ctx-item danger" data-action="delete"><span class="ctx-icon">🗑️</span> 删除</button>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Format toolbar (floating) -->
+<div class="format-bar" id="formatBar">
+  <button class="fmt-btn" data-cmd="bold" title="加粗 ⌘B"><b>B</b></button>
+  <button class="fmt-btn" data-cmd="italic" title="斜体 ⌘I"><i>I</i></button>
+  <button class="fmt-btn" data-cmd="strikethrough" title="删除线"><s>S</s></button>
+  <button class="fmt-btn" data-cmd="code-inline" title="行内代码">&lt;&gt;</button>
+  <div class="fmt-divider"></div>
+  <button class="fmt-btn" data-cmd="createLink" title="插入链接">🔗</button>
+  <button class="fmt-btn" data-cmd="highlight" title="高亮">🖍</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
